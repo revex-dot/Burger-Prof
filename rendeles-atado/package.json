@@ -1,0 +1,18 @@
+{
+  "name": "burgerprof-rendeles-atado",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Burgerprof rendelés-átadó: pult -> futár, push értesítéssel",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --env-file=.env src/server.js",
+    "test": "node --test \"test/*.test.js\"",
+    "vapid": "web-push generate-vapid-keys"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2",
+    "web-push": "^3.6.7"
+  }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Futár">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <title>Burgerprof Futár</title>
+</head>
+<body class="futar">
+  <section id="login" class="login" hidden>
+    <form id="loginForm" class="login-box">
+      <h1>Futár belépés</h1>
+      <label for="pin">PIN</label>
+      <input id="pin" type="password" autocomplete="current-password" autocapitalize="off" required>
+      <p id="loginError" class="error" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Belépés</button>
+    </form>
+  </section>
+
+  <div id="app">
+    <header class="top">
+      <h1>Futár</h1>
+      <span id="count" class="count"></span>
+    </header>
+
+    <section class="setup">
+      <p id="pushStatus" class="push-status"></p>
+      <div class="setup-actions">
+        <button id="enablePush" class="btn btn-primary" type="button">Értesítések bekapcsolása</button>
+        <button id="testPush" class="btn btn-secondary" type="button">Teszt értesítés küldése</button>
+      </div>
+      <p id="pushMsg" class="push-msg" role="status"></p>
+
+      <details id="guide" class="guide">
+        <summary>Beállítás iPhone-on (5 lépés)</summary>
+        <ol>
+          <li><strong>Safari:</strong> nyisd meg ezt az oldalt a <strong>Safari</strong>ban (ne Chrome-ban).</li>
+          <li><strong>Megosztás:</strong> koppints alul a Megosztás gombra (négyzet felfelé nyíllal).</li>
+          <li><strong>Főképernyőhöz adás:</strong> görgess lejjebb, válaszd a „Főképernyőhöz adás", majd a „Hozzáadás" lehetőséget.</li>
+          <li><strong>Megnyitás a főképernyőről:</strong> zárd be a Safarit, és az új <strong>Futár</strong> ikonnal nyisd meg az appot. Lépj be a PIN-nel.</li>
+          <li><strong>Értesítések bekapcsolása:</strong> koppints az „Értesítések bekapcsolása" gombra, az iPhone kérdésére válaszd az „Engedélyezés"-t. Ezután koppints a „Teszt értesítés küldése" gombra.</li>
+        </ol>
+        <p class="guide-help"><strong>Nem jön értesítés?</strong> Az iPhone legyen iOS 16.4 vagy újabb.
+          Ha elutasítottad: Beállítások → Értesítések → Futár → Értesítések engedélyezése.
+          Fókusz / Ne zavarjanak módban engedélyezd a Futár appot.
+          Ha így sem megy: töröld az ikont, és kezdd a 3. lépéstől.</p>
+      </details>
+    </section>
+
+    <main id="list" class="cards" aria-live="polite"></main>
+    <p id="empty" class="empty" hidden>Nincs aktív rendelés.</p>
+    <p id="netError" class="net-error" hidden>Nincs kapcsolat, újrapróbálom…</p>
+  </div>
+
+  <script src="/common.js"></script>
+  <script src="/futar.js"></script>
+</body>
+</html>

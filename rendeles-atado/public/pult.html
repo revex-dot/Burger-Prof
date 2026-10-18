@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="stylesheet" href="/style.css">
+  <title>Burgerprof Pult</title>
+</head>
+<body class="pult">
+  <section id="login" class="login" hidden>
+    <form id="loginForm" class="login-box">
+      <h1>Pult belépés</h1>
+      <label for="pin">PIN</label>
+      <input id="pin" type="password" autocomplete="current-password" autocapitalize="off" required>
+      <p id="loginError" class="error" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Belépés</button>
+    </form>
+  </section>
+
+  <div id="app">
+    <header class="top">
+      <h1>Pult</h1>
+    </header>
+
+    <div id="pushWarn" class="warn" role="alert" hidden>A futár értesítése nem működik, hívd telefonon.</div>
+
+    <div id="lastOrder" class="last-order" hidden>
+      <span>Elküldve! Sorszám:</span>
+      <strong id="lastSeq"></strong>
+      <small>Írd rá a zacskóra. (Koppints a bezáráshoz.)</small>
+    </div>
+    <div id="flash" class="flash" role="status" hidden></div>
+
+    <form id="orderForm" class="form" novalidate>
+      <h2 id="formTitle">Új rendelés</h2>
+
+      <label for="phone">Telefonszám</label>
+      <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="06 30 123 4567">
+      <p class="error" data-error="phone"></p>
+
+      <label for="address">Cím</label>
+      <input id="address" name="address" type="text" autocomplete="off" autocapitalize="sentences" placeholder="Széchenyi u. 12.">
+      <p class="error" data-error="address"></p>
+
+      <span class="label" id="payLabel">Fizetési mód</span>
+      <div class="choices" role="group" aria-labelledby="payLabel">
+        <button type="button" class="choice" data-group="payMethod" data-value="cash" aria-pressed="false">Készpénz</button>
+        <button type="button" class="choice" data-group="payMethod" data-value="card" aria-pressed="false">Bankkártya</button>
+      </div>
+      <p class="error" data-error="payMethod"></p>
+
+      <label for="amount">Összeg (Ft) <span id="amountReq" class="req" hidden>kötelező</span></label>
+      <input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="8500">
+      <p class="error" data-error="amount"></p>
+
+      <label for="items">Rendelés tartalma</label>
+      <textarea id="items" name="items" rows="3" placeholder="2 menü + 1 kóla"></textarea>
+      <p class="error" data-error="items"></p>
+
+      <span class="label" id="srcLabel">Forrás</span>
+      <div class="choices" role="group" aria-labelledby="srcLabel">
+        <button type="button" class="choice" data-group="source" data-value="phone" aria-pressed="false">Telefon</button>
+        <button type="button" class="choice" data-group="source" data-value="wolt" aria-pressed="false">Wolt</button>
+      </div>
+      <p class="error" data-error="source"></p>
+
+      <label for="note">Megjegyzés (nem kötelező)</label>
+      <input id="note" name="note" type="text" autocomplete="off" placeholder="emelet, kapucsengő">
+      <p class="error" data-error="note"></p>
+
+      <p id="formError" class="error" role="alert"></p>
+      <button id="submitBtn" class="btn btn-primary btn-big" type="submit">Átadás futárnak</button>
+      <button id="cancelEdit" class="btn btn-secondary" type="button" hidden>Mégse</button>
+    </form>
+
+    <section class="orders">
+      <h2>Aktív rendelések</h2>
+      <div id="list" aria-live="polite"></div>
+      <p id="empty" class="empty">Nincs aktív rendelés.</p>
+      <p id="netError" class="net-error" hidden>Nincs kapcsolat, újrapróbálom…</p>
+    </section>
+  </div>
+
+  <script src="/common.js"></script>
+  <script src="/pult.js"></script>
+</body>
+</html>
