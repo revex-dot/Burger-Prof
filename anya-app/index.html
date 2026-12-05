@@ -91,6 +91,11 @@ details ul,details ol{margin:6px 0 10px;padding-left:22px}
 .modal.on{display:grid}
 .box{background:var(--bg);border-radius:22px;padding:26px;max-width:440px;width:100%;text-align:center}
 .box h2{font-size:28px}
+.pk{text-align:left}.pk p{margin:6px 0 14px}
+.sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.sizes button{padding:6px 4px;font-size:15px;line-height:1.2;display:grid}.sizes small{font-weight:600;color:var(--mute);font-size:13px}
+.sizes button[aria-pressed=true]{background:var(--tom);color:#fff;border-color:var(--tom)}.sizes button[aria-pressed=true] small{color:#fff}
+.pk-k{text-align:center;margin:8px 0 14px}
 .box p{margin:10px 0 18px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:12px;z-index:15;width:min(440px,calc(100% - 32px))}
 .toast.on{display:flex}
@@ -217,6 +222,13 @@ textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;border-
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="box"><h2 id="mT"></h2><p id="mP"></p><div id="mX"></div><button class="main" id="mOk">Köszönöm</button></div></div>
+<div class="modal" id="pick" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="box pk">
+<h2 id="pT"></h2><p class="mute" id="pH"></p>
+<div class="sizes" id="pS"></div>
+<label class="por"><span>Pontosabban: <b id="pM"></b></span><input type="range" id="pR" min="0.25" max="3" step="0.25" aria-label="Adag szorzó"></label>
+<div class="pk-k"><span class="big" id="pK"></span> kcal</div>
+<div class="row"><button class="soft" id="pNo">Mégse</button><button class="main" id="pOk">Felírom</button></div>
+</div></div>
 <div class="toast" id="toast" role="status"><span id="tTxt"></span><button id="tUndo">Visszavon</button></div>
 
 <script>
@@ -232,6 +244,8 @@ const CATS={
 'Gyümölcs, zöldség':[['Narancs',70],['Mandarin, 2 db',70],['Körte',100],['Szőlő, 1 fürt',100],['Szilva, 5 db',100],['Őszibarack',60],['Görögdinnye, 1 szelet',90],['Paprika, 1 db',30],['Paradicsom, 1 db',20],['Uborka, 1 db',30],['Sárgarépa, 1 db',30],['Savanyú káposzta, 1 tál',30]],
 'Tejtermék, ital':[['Tej, 2 dl',125],['Kefir, 1 pohár',90],['Natúr joghurt, 1 doboz',90],['Trappista sajt, 1 szelet',70],['Cappuccino',100],['Narancslé, 2 dl',90],['Kóla, 3 dl',130],['Kisfröccs',70],['Sör, 0,5 l',210],['Tea, kávé cukor nélkül',5]]};
 const ALL=[...QUICK.map(q=>[...q,0]),...Object.values(CATS).flat().map(q=>[...q,0])];
+const HINT={'Pogácsa':'közepes pékségi pogácsa, kb. 50 g','Rétes, 1 szelet':'pékségi szelet, kb. 90 g','Bejgli, 1 szelet':'kb. két ujjnyi szelet, 60 g','Kakaós csiga':'pékségi csiga, kb. 80 g','Krémes, 1 szelet':'cukrászdai szelet','Sütemény, 1 szelet':'közepes szelet, kb. 100 g','Somlói galuska':'cukrászdai adag','Fagyi, 1 gombóc':'egy átlagos gombóc','Pizza, 2 szelet':'két szelet egy közepes pizzából','Lángos, sima':'vásári méretű lángos','Lángos tejfölös-sajtos':'vásári méretű lángos','Chips, kis zacskó':'kb. 40 g-os zacskó','Leves, 1 tányér':'egy mély tányér','Pohár bor':'1,5 dl'};
+const SIZES=[['Kicsi',0.6],['Átlagos',1],['Nagy',1.5],['Dupla',2]];
 const TREATS=[['Szaloncukor, 1 db',50],['Bejgli, 1 szelet',250],['Rétes, 1 szelet',250],['Túró Rudi',130],['Kakaós csiga',330],['Krémes, 1 szelet',350],['Somlói galuska',400],['Csoki, 2–3 kocka',90],['Csoki, fél tábla',270],['Sütemény, 1 szelet',300],['Pogácsa',200],['Fagyi, 1 gombóc',120],['Chips, kis zacskó',220],['Pohár bor',120],['Pizza, 2 szelet',550]];
 // Tápérték 100 g-ra: [név, kcal, fehérje, szénhidrát, zsír, (1 db grammja), (db neve)]
 const DB={
@@ -291,7 +305,7 @@ function toast(msg,fn){$('tTxt').textContent=msg;undo=fn;$('tUndo').hidden=!fn;$
 $('tUndo').onclick=()=>{if(undo)undo();undo=null;$('toast').classList.remove('on')};
 
 function add(name,k,m,treat){
-  S.uses=S.uses||{};S.uses[name]=(S.uses[name]||0)+1;
+  S.uses=S.uses||{};const bn=name.split(' · ')[0];S.uses[bn]=(S.uses[bn]||0)+1;
   const t=today(),first=!hasLog(t),d=day(t);const it={id:Date.now()+Math.random(),n:name,k:+k,m,tr:!!treat};
   d.items.push(it);save();render();
   if(treat){const x=TREAT_MSG[Math.floor(Math.random()*TREAT_MSG.length)];modal(x[0].replace('{n}',N()),x[1]);return}
@@ -384,8 +398,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.m){meal=D.m;renderToday()}
   else if(D.c){cat=D.c;renderQuick()}
-  else if(D.q){const q=ALL[+D.q];add(q[0],q[1],meal,false)}
-  else if(D.t){const q=TREATS[+D.t];add(q[0],q[1],meal,true)}
+  else if(D.q){const q=ALL[+D.q];openPick(q[0],q[1],false)}
+  else if(D.t){const q=TREATS[+D.t];openPick(q[0],q[1],true)}
+  else if(D.sz){P.m=+D.sz;updPick()}
   else if(D.rm){rm(+D.rm)}
   else if(D.ate){const i=+D.ate,r=R[i];add(r.n+(S.rg[i]?' (saját adag)':''),nut(i).k,r.m,false)}
   else if(D.rst){delete S.rg[+D.rst];save();updRec(+D.rst)}
@@ -394,6 +409,13 @@ document.addEventListener('click',e=>{
   else if(D.g){S.goal=+D.g;save();render()}
 });
 $('qS').oninput=renderQuick;
+let P=null;
+const fx=m=>String(m).replace('.',',');
+function openPick(n,k,tr){P={n,k,tr,m:1};$('pT').textContent=n;$('pH').textContent=`Mekkora volt? Az „Átlagos” ${HINT[n]?'= '+HINT[n]:'egy szokásos adag'}, ${k} kcal.`;updPick();$('pick').classList.add('on');$('pOk').focus()}
+function updPick(){$('pS').innerHTML=SIZES.map(z=>`<button type="button" data-sz="${z[1]}" aria-pressed="${P.m===z[1]}">${z[0]}<small>${Math.round(P.k*z[1])} kcal</small></button>`).join('');$('pR').value=P.m;$('pM').textContent='× '+fx(P.m);$('pK').textContent=Math.round(P.k*P.m)}
+$('pR').oninput=e=>{P.m=+e.target.value;updPick()};
+$('pNo').onclick=()=>$('pick').classList.remove('on');
+$('pOk').onclick=()=>{$('pick').classList.remove('on');const z=SIZES.find(x=>x[1]===P.m);const lbl=P.m===1?'':(z?' · '+z[0].toLowerCase():' · ×'+fx(P.m));add(P.n+lbl,Math.round(P.k*P.m),meal,P.tr)};
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.por){const i=+t.dataset.por,m=+t.value;S.rg[i]={m,g:R[i].g.map(x=>Math.round(x[1]*m))};if(m===1)delete S.rg[i];updRec(i)}
   else if(t.dataset.ing){const [i,j]=t.dataset.ing.split(':').map(Number);const g=grams(i).slice();g[j]=+t.value;S.rg[i]={m:mult(i),g};updRec(i)}});
