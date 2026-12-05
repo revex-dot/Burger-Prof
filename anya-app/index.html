@@ -73,6 +73,10 @@ label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
 .rec .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;color:var(--mute);margin:6px 0 10px}
 .rec .meta b{color:var(--ink);white-space:nowrap}
 .tag{display:inline-block;font-size:13px;font-weight:800;color:var(--leaf);margin-bottom:4px}
+input[type=range]{width:100%;min-height:36px;padding:0;border:0;background:none;accent-color:var(--tom)}
+.por{display:block;background:var(--bg);border-radius:12px;padding:8px 12px;margin-bottom:6px}
+.ing{display:block;padding:6px 0;border-bottom:1px solid var(--line);font-weight:600}
+.il{display:flex;justify-content:space-between;gap:8px;font-size:15px}.il output{white-space:nowrap;font-weight:800}
 details summary{cursor:pointer;font-weight:700;min-height:36px;padding:6px 0}
 details ul,details ol{margin:6px 0 10px;padding-left:22px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;max-width:420px}
@@ -158,7 +162,7 @@ textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;border-
 
 <section id="v-receptek" hidden>
   <h2>A mai ajánlatom neked</h2>
-  <p class="mute" style="margin-top:-6px">Minden recept legfeljebb 20 perc, bármelyik nagyobb boltban beszerezhető alapanyagokból. Az értékek becslések, 1 adagra.</p>
+  <p class="mute" style="margin-top:-6px">Minden recept legfeljebb 20 perc, bármelyik nagyobb boltban beszerezhető alapanyagokból. Az adagot és minden hozzávalót csúszkával állíthatod, a kalória ehhez igazodik. Az értékek becslések.</p>
   <div class="grid" id="today"></div>
   <h2 style="margin-top:24px">Összes recept</h2>
   <div class="seg" id="recSeg"></div>
@@ -229,22 +233,31 @@ const CATS={
 'Tejtermék, ital':[['Tej, 2 dl',125],['Kefir, 1 pohár',90],['Natúr joghurt, 1 doboz',90],['Trappista sajt, 1 szelet',70],['Cappuccino',100],['Narancslé, 2 dl',90],['Kóla, 3 dl',130],['Kisfröccs',70],['Sör, 0,5 l',210],['Tea, kávé cukor nélkül',5]]};
 const ALL=[...QUICK.map(q=>[...q,0]),...Object.values(CATS).flat().map(q=>[...q,0])];
 const TREATS=[['Szaloncukor, 1 db',50],['Bejgli, 1 szelet',250],['Rétes, 1 szelet',250],['Túró Rudi',130],['Kakaós csiga',330],['Krémes, 1 szelet',350],['Somlói galuska',400],['Csoki, 2–3 kocka',90],['Csoki, fél tábla',270],['Sütemény, 1 szelet',300],['Pogácsa',200],['Fagyi, 1 gombóc',120],['Chips, kis zacskó',220],['Pohár bor',120],['Pizza, 2 szelet',550]];
+// Tápérték 100 g-ra: [név, kcal, fehérje, szénhidrát, zsír, (1 db grammja), (db neve)]
+const DB={
+turo:['Sovány túró',90,17,3.5,0.5],olaj:['Olívaolaj',884,0,0,100,5,'teáskanál'],paprika:['Kaliforniai paprika',30,1,6,0.3,120,'db'],retek:['Retek',16,0.7,3.4,0.1],ujhagyma:['Újhagyma',32,1.8,7,0.2],
+tojas:['Tojás',143,12.6,0.7,9.5,55,'db'],feherje:['Tojásfehérje',52,11,0.7,0.2,33,'db'],spenot:['Bébispenót',23,2.9,3.6,0.4],paradicsom:['Paradicsom',18,0.9,3.9,0.2,120,'db'],
+zab:['Zabpehely',372,13,60,7],joghurt:['Görög joghurt (2%)',73,10,4,2],bogyo:['Bogyós gyümölcs',50,0.8,11,0.3],dio:['Dió',654,15,14,65],gomba:['Gomba',22,3.1,3.3,0.3],
+csirke:['Csirkemell',110,23,0,1.5],salata:['Saláta',15,1.4,2.9,0.2],uborka:['Uborka',15,0.7,3.6,0.1],citrom:['Citromlé',22,0.4,7,0.2],tonhal:['Tonhal saját lében',110,25,0,1],
+csicseri:['Csicseriborsó (főtt)',140,7.5,22,2.5],hagyma:['Hagyma',40,1.1,9,0.1],pulyka:['Pulykamell',105,23,0,1.5],lencse:['Vöröslencse (száraz)',340,25,50,1.2],
+repa:['Sárgarépa',41,0.9,9.6,0.2,80,'db'],passata:['Paradicsompüré',30,1.5,5,0.2],hajdina:['Hajdina (száraz)',343,13,72,3.4],lazac:['Lazacfilé',208,20,0,13],
+brokkoli:['Brokkoli',34,2.8,7,0.4],cukkini:['Cukkini',17,1.2,3.1,0.3],fokhagyma:['Fokhagyma',149,6.4,33,0.5,3,'gerezd'],sajt:['Light reszelt sajt',270,30,1,16],hummusz:['Hummusz',166,8,14,10]};
 const R=[
-{n:'Túrókrém ropogós zöldséggel',m:'Reggeli',t:5,k:250,p:35,c:12,f:6,i:['200 g sovány túró','1 kaliforniai paprika','4–5 retek, 1 újhagyma','1 teáskanál olívaolaj','só, bors, pirospaprika'],s:['A túrót villával keverd krémesre az olajjal és a fűszerekkel.','A zöldséget vágd csíkokra, és mártogasd a krémbe.']},
-{n:'Zöldséges tojásrántotta',m:'Reggeli',t:10,k:200,p:18,c:6,f:10,i:['1 egész tojás + 3 tojásfehérje','1 marék bébispenót','1 paradicsom','1 teáskanál olívaolaj'],s:['Az olajon fonnyaszd meg a spenótot.','Öntsd rá a felvert tojásokat, keverd lassan, amíg megköt.','Kockázott paradicsommal tálald.']},
-{n:'Joghurtos zabtál bogyókkal',m:'Reggeli',t:5,k:310,p:21,c:30,f:12,i:['30 g zabpehely','150 g natúr görög joghurt','50 g fagyasztott bogyós gyümölcs','3–4 szem dió','fahéj'],s:['A zabot keverd a joghurtba (este is előkészítheted).','Szórd meg gyümölccsel, dióval, fahéjjal.']},
-{n:'Gombás omlett',m:'Reggeli',t:10,k:200,p:18,c:5,f:11,i:['2 tojás','150 g gomba','1 marék spenót','pár csepp olaj'],s:['A gombát pirítsd meg kevés olajon.','Öntsd rá a felvert tojást, fedő alatt süsd készre.']},
-{n:'Csirkemell-saláta citromos öntettel',m:'Ebéd',t:15,k:285,p:36,c:8,f:11,i:['150 g csirkemell','nagy tál saláta, uborka, paradicsom','2 teáskanál olívaolaj','fél citrom leve','só, bors, oregánó'],s:['A csirkét vágd csíkokra, fűszerezd, és száraz serpenyőben süsd 6–8 percig.','A zöldséget öntsd le olaj és citromlé keverékével, tedd rá a húst.']},
-{n:'Tonhalas csicseriborsó-saláta',m:'Ebéd',t:10,k:310,p:36,c:22,f:7,i:['1 konzerv tonhal saját lében','80 g főtt csicseriborsó (konzerv, leöblítve)','1 uborka, 1 paradicsom, negyed lilahagyma','1 teáskanál olívaolaj, citrom'],s:['Mindent vágj fel és keverj össze egy tálban.','Citrommal, sóval, borssal ízesítsd.']},
-{n:'Serpenyős pulyka lecsósan',m:'Ebéd',t:20,k:260,p:36,c:11,f:7,i:['150 g pulykamell','2 paprika, 1 paradicsom, fél hagyma','1 teáskanál olaj','pirospaprika, só'],s:['A hagymát és a paprikát párold meg az olajon.','Add hozzá a csíkokra vágott pulykát, 8 perc alatt süsd át.','A végén jöhet a paradicsom, még 3 perc.']},
-{n:'Gyors vöröslencse-leves',m:'Ebéd',t:20,k:285,p:15,c:38,f:6,i:['50 g vöröslencse','1 sárgarépa, fél hagyma','1 kis doboz paradicsompüré','1 teáskanál olaj, kömény','2 evőkanál görög joghurt a tetejére'],s:['A hagymát és a répát pirítsd meg az olajon.','Add hozzá a lencsét, a paradicsomot és 5 dl vizet, főzd 15 percig.','Botmixerrel pépesítsd, joghurttal tálald.']},
-{n:'Hajdinás csirketál',m:'Ebéd',t:20,k:340,p:34,c:34,f:8,i:['40 g hajdina','120 g csirkemell','uborka, paradicsom','1 teáskanál olívaolaj, citrom'],s:['A hajdinát főzd sós vízben 12 percig.','Közben süsd meg a fűszerezett csirkét.','Tálban rendezd el a zöldséggel, csepegtesd meg olajjal.']},
-{n:'Sült lazac brokkolival',m:'Vacsora',t:20,k:335,p:31,c:10,f:17,i:['120 g lazacfilé (fagyasztott is jó)','250 g brokkoli','fél citrom','só, bors, kapor'],s:['A lazacot és a brokkolit tedd egy tepsibe, sózd, borsozd.','200 fokon 15–18 percig süsd. Citrommal tálald.','A lazac zsírja a jó fajta: omega-3.']},
-{n:'Cukkinis-fokhagymás csirke',m:'Vacsora',t:15,k:235,p:33,c:9,f:7,i:['130 g csirkemell','1 közepes cukkini','2 gerezd fokhagyma','1 teáskanál olívaolaj'],s:['A csirkét kockázd fel és süsd meg az olajon.','Add hozzá a félkarikára vágott cukkinit és a fokhagymát, 5 perc.']},
-{n:'Túróval töltött paprika',m:'Vacsora',t:20,k:255,p:32,c:14,f:6,i:['2 kaliforniai paprika','150 g sovány túró','20 g reszelt light sajt','snidling, só, bors'],s:['A paprikát vágd félbe, magozd ki.','Töltsd meg a fűszeres túróval, szórd meg sajttal.','200 fokon 15 perc a sütőben.']},
-{n:'Tojásos uborkasaláta',m:'Vacsora',t:10,k:250,p:22,c:8,f:12,i:['2 főtt tojás','1 nagy uborka','100 g görög joghurt','kapor, fokhagyma, só'],s:['Az uborkát gyalulj, keverd a fokhagymás, kapros joghurttal.','Tedd rá a negyedelt tojást.']},
-{n:'Fahéjas túrókrém',m:'Nasi',t:3,k:160,p:26,c:10,f:1,i:['150 g sovány túró','fahéj, kevés édesítő','50 g bogyós gyümölcs'],s:['Keverd össze, és kész. Édesség-vágyra is jó.']},
-{n:'Zöldségrudak hummusszal',m:'Nasi',t:5,k:110,p:4,c:12,f:5,i:['2 evőkanál hummusz','répa, uborka, paprika csíkokra vágva'],s:['Vágd fel a zöldséget, mártogasd.']}
+{n:'Túrókrém ropogós zöldséggel',m:'Reggeli',t:5,g:[['turo',200],['paprika',120],['retek',60],['ujhagyma',20],['olaj',5]],x:'só, bors, pirospaprika',s:['A túrót villával keverd krémesre az olajjal és a fűszerekkel.','A zöldséget vágd csíkokra, és mártogasd a krémbe.']},
+{n:'Zöldséges tojásrántotta',m:'Reggeli',t:10,g:[['tojas',55],['feherje',99],['spenot',40],['paradicsom',120],['olaj',5]],x:'só, bors',s:['Az olajon fonnyaszd meg a spenótot.','Öntsd rá a felvert tojásokat, keverd lassan, amíg megköt.','Kockázott paradicsommal tálald.']},
+{n:'Joghurtos zabtál bogyókkal',m:'Reggeli',t:5,g:[['zab',30],['joghurt',150],['bogyo',50],['dio',10]],x:'fahéj',s:['A zabot keverd a joghurtba (este is előkészítheted).','Szórd meg gyümölccsel, dióval, fahéjjal.']},
+{n:'Gombás omlett',m:'Reggeli',t:10,g:[['tojas',110],['gomba',150],['spenot',30],['olaj',3]],x:'só, bors',s:['A gombát pirítsd meg kevés olajon.','Öntsd rá a felvert tojást, fedő alatt süsd készre.']},
+{n:'Csirkemell-saláta citromos öntettel',m:'Ebéd',t:15,g:[['csirke',150],['salata',80],['uborka',100],['paradicsom',120],['olaj',10],['citrom',15]],x:'só, bors, oregánó',s:['A csirkét vágd csíkokra, fűszerezd, és száraz serpenyőben süsd 6–8 percig.','A zöldséget öntsd le olaj és citromlé keverékével, tedd rá a húst.']},
+{n:'Tonhalas csicseriborsó-saláta',m:'Ebéd',t:10,g:[['tonhal',120],['csicseri',80],['uborka',100],['paradicsom',100],['hagyma',30],['olaj',5],['citrom',10]],x:'só, bors',s:['Mindent vágj fel és keverj össze egy tálban (a csicseri jöhet konzervből, leöblítve).','Citrommal, sóval, borssal ízesítsd.']},
+{n:'Serpenyős pulyka lecsósan',m:'Ebéd',t:20,g:[['pulyka',150],['paprika',200],['paradicsom',120],['hagyma',60],['olaj',5]],x:'pirospaprika, só',s:['A hagymát és a paprikát párold meg az olajon.','Add hozzá a csíkokra vágott pulykát, 8 perc alatt süsd át.','A végén jöhet a paradicsom, még 3 perc.']},
+{n:'Gyors vöröslencse-leves',m:'Ebéd',t:20,g:[['lencse',50],['repa',80],['hagyma',50],['passata',150],['olaj',5],['joghurt',30]],x:'kömény, só',s:['A hagymát és a répát pirítsd meg az olajon.','Add hozzá a lencsét, a paradicsompürét és 5 dl vizet, főzd 15 percig.','Botmixerrel pépesítsd, joghurttal tálald.']},
+{n:'Hajdinás csirketál',m:'Ebéd',t:20,g:[['hajdina',40],['csirke',120],['uborka',100],['paradicsom',100],['olaj',5],['citrom',10]],x:'só, bors',s:['A hajdinát főzd sós vízben 12 percig.','Közben süsd meg a fűszerezett csirkét.','Tálban rendezd el a zöldséggel, csepegtesd meg olajjal.']},
+{n:'Sült lazac brokkolival',m:'Vacsora',t:20,g:[['lazac',120],['brokkoli',250],['citrom',15]],x:'só, bors, kapor',s:['A lazacot és a brokkolit tedd egy tepsibe, sózd, borsozd.','200 fokon 15–18 percig süsd. Citrommal tálald.','A lazac zsírja a jó fajta: omega-3.']},
+{n:'Cukkinis-fokhagymás csirke',m:'Vacsora',t:15,g:[['csirke',130],['cukkini',300],['fokhagyma',6],['olaj',5]],x:'só, bors',s:['A csirkét kockázd fel és süsd meg az olajon.','Add hozzá a félkarikára vágott cukkinit és a fokhagymát, 5 perc.']},
+{n:'Túróval töltött paprika',m:'Vacsora',t:20,g:[['paprika',240],['turo',150],['sajt',20]],x:'snidling, só, bors',s:['A paprikát vágd félbe, magozd ki.','Töltsd meg a fűszeres túróval, szórd meg sajttal.','200 fokon 15 perc a sütőben.']},
+{n:'Tojásos uborkasaláta',m:'Vacsora',t:10,g:[['tojas',110],['uborka',250],['joghurt',100],['fokhagyma',3]],x:'kapor, só',s:['A tojást főzd keményre (10 perc).','Az uborkát gyalulj, keverd a fokhagymás, kapros joghurttal.','Tedd rá a negyedelt tojást.']},
+{n:'Fahéjas túrókrém',m:'Nasi',t:3,g:[['turo',150],['bogyo',50]],x:'fahéj, kevés édesítő',s:['Keverd össze, és kész. Édesség-vágyra is jó.']},
+{n:'Zöldségrudak hummusszal',m:'Nasi',t:5,g:[['hummusz',40],['repa',80],['uborka',80],['paprika',80]],x:'',s:['Vágd fel a zöldséget csíkokra, mártogasd.']}
 ];
 const MOTTO=['Rita, nem kell tökéletesnek lenned. Elég, ha ma is itt vagy.','Minden egészséges falat egy kis szívesség magadnak.','A lassú haladás is haladás. Sőt, az marad meg igazán.','Ma is jól választhatsz. És ha nem sikerül, holnap újra.','Egy rossz étkezés nem rontja el a hetet, ahogy egy jó sem teszi tökéletessé. A sok kicsi számít.','Büszke lehetsz rá, Rita, hogy nem adtad fel.','A tested a társad, nem az ellenfeled.','Igyál egy pohár vizet, és mosolyogj egyet. Ez is számít.','Nem a mérleg mondja meg, mennyit érsz.','Apró lépések, minden nap. Így megy ez.','Ma valami finomat és jót eszel. Megérdemled.','Ha nehéz, az azt jelenti, hogy dolgozol rajta.','Kedvesen magaddal. Ma is.','Rita, te ezt meg tudod csinálni. Már el is kezdted.'];
 const TREAT_MSG=[['Jó étvágyat, {n}!','Élvezd ki minden falatját. Egy kis öröm belefér, és semmit nem ront el. Holnap ugyanígy folytatjuk.'],['Semmi baj, {n}, tényleg!','Aki sosem eszik csokit, az nem fogyókúrázik, hanem szenved. Te élsz. Ez rendben van.'],['Felírtuk, és ennyi.','Nem hibáztál. Az, hogy őszintén feljegyezted, pont a legerősebb dolog, amit ma tehettél.'],['Ez is a te napod, {n}.','Ízlelgesd lassan, figyelj rá, hogy jólessen. A cél nem a tökéletesség, hanem a jókedvű kitartás.']];
@@ -317,7 +330,25 @@ function renderToday(){
   $('log').innerHTML=its.map(x=>`<li><span><i class="dot${x.tr?' t':''}"></i>${esc(x.n)} <span class="mute">· ${esc(x.m)}</span></span><span class="k">${x.k} kcal</span><button class="x" data-rm="${x.id}" aria-label="Törlés">✕</button></li>`).join('');
   $('logEmpty').hidden=its.length>0;
 }
-const recCard=(r,swap)=>`<article class="card rec"><div class="tag">${r.m} · ${r.t} perc</div><h3>${esc(r.n)}</h3><div class="meta"><span><b>${r.k} kcal</b></span><span>fehérje <b>${r.p} g</b></span><span>szénhidrát <b>${r.c} g</b></span><span>zsír <b>${r.f} g</b></span></div><details><summary>Hozzávalók és elkészítés</summary><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details><div class="row" style="margin-top:8px"><button class="main" data-ate="${R.indexOf(r)}">Ezt ettem</button>${swap?`<button class="soft" data-swap="${r.m}">Másikat kérek</button>`:''}</div></article>`;
+S.rg=S.rg||{};
+const grams=i=>(S.rg[i]&&S.rg[i].g)||R[i].g.map(x=>x[1]);
+const mult=i=>(S.rg[i]&&S.rg[i].m)||1;
+function nut(i){const g=grams(i);let k=0,p=0,c=0,f=0;R[i].g.forEach((x,j)=>{const d=DB[x[0]],q=g[j]/100;k+=d[1]*q;p+=d[2]*q;c+=d[3]*q;f+=d[4]*q});return{k:Math.round(k),p:Math.round(p),c:Math.round(c),f:Math.round(f)}}
+const amt=(key,g)=>{const d=DB[key];return d[5]&&g>0?`${g} g <span class="mute">≈ ${String(+(g/d[5]).toFixed(1)).replace(".",",")} ${d[6]}</span>`:`${g} g`};
+const rng=(key,g0)=>{const d=DB[key],st=d[6]==='db'&&key!=='paprika'&&key!=='paradicsom'&&key!=='repa'?d[5]:g0<=20?1:5;return{st,max:Math.max(Math.ceil(g0*3/st)*st,st*4)}};
+const recCard=(r,swap)=>{const i=R.indexOf(r),n=nut(i),g=grams(i),mod=S.rg[i]?1:0;return `<article class="card rec" data-ri="${i}"><div class="tag">${r.m} · ${r.t} perc</div><h3>${esc(r.n)}</h3>
+<div class="meta"><span><b data-v="k">${n.k}</b> <b>kcal</b></span><span>fehérje <b data-v="p">${n.p}</b><b> g</b></span><span>szénhidrát <b data-v="c">${n.c}</b><b> g</b></span><span>zsír <b data-v="f">${n.f}</b><b> g</b></span></div>
+<label class="por"><span>Adag: <b data-v="m">${fmtM(mult(i))}</b></span><input type="range" min="0.5" max="2" step="0.25" value="${mult(i)}" data-por="${i}" aria-label="Adag mérete"></label>
+<details><summary>Hozzávalók grammra állítva</summary>${r.g.map((x,j)=>{const o=rng(x[0],x[1]);return `<label class="ing"><span class="il"><span>${esc(DB[x[0]][0])}</span><output data-o="${j}">${amt(x[0],g[j])}</output></span><input type="range" min="0" max="${o.max}" step="${o.st}" value="${g[j]}" data-ing="${i}:${j}" aria-label="${esc(DB[x[0]][0])} grammban"></label>`}).join('')}
+${r.x?`<p class="mute" style="margin:4px 0 8px">Ízlés szerint: ${esc(r.x)}</p>`:''}<button class="soft" data-rst="${i}" ${mod?'':'hidden'}>Vissza az alapadaghoz</button>
+<h4 style="margin:12px 0 0">Elkészítés</h4><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>
+<div class="row" style="margin-top:8px"><button class="main" data-ate="${i}">Ezt ettem</button>${swap?`<button class="soft" data-swap="${r.m}">Másikat kérek</button>`:''}</div></article>`};
+const fmtM=m=>m===1?'1 adag':String(m).replace('.',',')+' adag';
+function updRec(i){const n=nut(i),g=grams(i);document.querySelectorAll(`[data-ri="${i}"]`).forEach(el=>{
+  for(const v of ['k','p','c','f'])el.querySelector(`[data-v="${v}"]`).textContent=n[v];
+  el.querySelector('[data-v="m"]').textContent=fmtM(mult(i));el.querySelector('[data-por]').value=mult(i);
+  R[i].g.forEach((x,j)=>{el.querySelector(`[data-o="${j}"]`).innerHTML=amt(x[0],g[j]);const inp=el.querySelector(`[data-ing="${i}:${j}"]`);if(+inp.value!==g[j])inp.value=g[j]});
+  el.querySelector('[data-rst]').hidden=!S.rg[i]})}
 function pick(m){const list=R.filter(r=>r.m===m),t=today(),o=(S.swaps[t]||{})[m]||0;return list[(seed(t)+o)%list.length]}
 function renderRec(){
   $('today').innerHTML=MEALS.map(m=>recCard(pick(m),true)).join('');
@@ -356,12 +387,17 @@ document.addEventListener('click',e=>{
   else if(D.q){const q=ALL[+D.q];add(q[0],q[1],meal,false)}
   else if(D.t){const q=TREATS[+D.t];add(q[0],q[1],meal,true)}
   else if(D.rm){rm(+D.rm)}
-  else if(D.ate){const r=R[+D.ate];add(r.n,r.k,r.m==='Nasi'?'Nasi':r.m,false)}
+  else if(D.ate){const i=+D.ate,r=R[i];add(r.n+(S.rg[i]?' (saját adag)':''),nut(i).k,r.m,false)}
+  else if(D.rst){delete S.rg[+D.rst];save();updRec(+D.rst)}
   else if(D.swap){const t=today();S.swaps[t]=S.swaps[t]||{};S.swaps[t][D.swap]=((S.swaps[t][D.swap]||0)+1);save();renderRec()}
   else if(D.f){recF=D.f;renderRec()}
   else if(D.g){S.goal=+D.g;save();render()}
 });
 $('qS').oninput=renderQuick;
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.por){const i=+t.dataset.por,m=+t.value;S.rg[i]={m,g:R[i].g.map(x=>Math.round(x[1]*m))};if(m===1)delete S.rg[i];updRec(i)}
+  else if(t.dataset.ing){const [i,j]=t.dataset.ing.split(':').map(Number);const g=grams(i).slice();g[j]=+t.value;S.rg[i]={m:mult(i),g};updRec(i)}});
+document.addEventListener('change',e=>{if(e.target.dataset.por||e.target.dataset.ing)save()});
 $('custom').onsubmit=e=>{e.preventDefault();const n=$('cName').value.trim(),k=parseInt($('cKcal').value,10);if(!n||!(k>0)){$(n?'cKcal':'cName').focus();return}add(n,k,meal,false);$('cName').value='';$('cKcal').value=''};
 $('sName').oninput=e=>{S.name=e.target.value.trim().slice(0,30);save();renderHead()};
 $('sGoal').onchange=e=>{const g=parseInt(e.target.value,10);if(g>=800&&g<=4000){S.goal=g;save();render()}else e.target.value=S.goal};
@@ -372,7 +408,7 @@ $('closeDay').onclick=()=>{
   else modal(`Lezártuk, ${N()}, és ez így rendben van.`,`Ma ${e-S.goal} kcal-val több lett a tervezettnél. Ez nem kudarc, csak egy nap. Az számít, hogy itt vagy, és holnap folytatod.`,`<p style="margin-top:-8px">A sorozatod ép: ${s}. nap.${m}</p>`);
 };
 $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Kimásoltam. Illeszd be egy üzenetbe vagy jegyzetbe.')}catch(err){$('bIn').value=JSON.stringify(S);$('bIn').select();toast('Kijelöltem a szöveget lent, másold ki onnan.')}};
-$('bLoad').onclick=()=>{try{const x=JSON.parse($('bIn').value);if(!x||typeof x.days!=='object')throw 0;S=Object.assign({name:'',goal:1500,days:{},swaps:{}},x);save();render();toast('Visszaállítottam az adataidat.')}catch(err){toast('Ez nem tűnik érvényes mentésnek.')}};
+$('bLoad').onclick=()=>{try{const x=JSON.parse($('bIn').value);if(!x||typeof x.days!=='object')throw 0;S=Object.assign({name:'Rita',goal:1500,days:{},swaps:{},rg:{}},x);save();render();toast('Visszaállítottam az adataidat.')}catch(err){toast('Ez nem tűnik érvényes mentésnek.')}};
 
 show();render();
 if(!S.seen){S.seen=true;save();modal(`Szia ${N()}, örülök, hogy itt vagy!`,'Ez a kis segítő csak neked készült. Felírod, mit ettél, kapsz minden nap gyors, egészséges recepteket, és minden nappal, amikor itt vagy, nő a sorozatod. Ha becsúszik egy csoki, az sem baj, tényleg. A napi célodat a Beállításoknál tudod megadni.')}
