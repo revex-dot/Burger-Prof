@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Napi tányér</title>
+<title>Rita napi tányérja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
 <style>
@@ -246,13 +246,15 @@ const R=[
 {n:'Fahéjas túrókrém',m:'Nasi',t:3,k:160,p:26,c:10,f:1,i:['150 g sovány túró','fahéj, kevés édesítő','50 g bogyós gyümölcs'],s:['Keverd össze, és kész. Édesség-vágyra is jó.']},
 {n:'Zöldségrudak hummusszal',m:'Nasi',t:5,k:110,p:4,c:12,f:5,i:['2 evőkanál hummusz','répa, uborka, paprika csíkokra vágva'],s:['Vágd fel a zöldséget, mártogasd.']}
 ];
-const MOTTO=['Nem kell tökéletesnek lenned. Elég, ha ma is itt vagy.','Minden egészséges falat egy kis szívesség magadnak.','A lassú haladás is haladás. Sőt, az marad meg igazán.','Ma is jól választhatsz. És ha nem sikerül, holnap újra.','Egy rossz étkezés nem rontja el a hetet, ahogy egy jó sem teszi tökéletessé. A sok kicsi számít.','Büszke lehetsz rá, hogy nem adtad fel.','A tested a társad, nem az ellenfeled.','Igyál egy pohár vizet, és mosolyogj egyet. Ez is számít.','Nem a mérleg mondja meg, mennyit érsz.','Apró lépések, minden nap. Így megy ez.','Ma valami finomat és jót eszel. Megérdemled.','Ha nehéz, az azt jelenti, hogy dolgozol rajta.','Kedvesen magaddal. Ma is.','Te ezt meg tudod csinálni. Már el is kezdted.'];
-const TREAT_MSG=[['Jó étvágyat!','Élvezd ki minden falatját. Egy kis öröm belefér, és semmit nem ront el. Holnap ugyanígy folytatjuk.'],['Semmi baj, tényleg!','Aki sosem eszik csokit, az nem fogyókúrázik, hanem szenved. Te élsz. Ez rendben van.'],['Felírtuk, és ennyi.','Nem hibáztál. Az, hogy őszintén feljegyezted, pont a legerősebb dolog, amit ma tehettél.'],['Ez is a te napod.','Ízlelgesd lassan, figyelj rá, hogy jólessen. A cél nem a tökéletesség, hanem a jókedvű kitartás.']];
+const MOTTO=['Rita, nem kell tökéletesnek lenned. Elég, ha ma is itt vagy.','Minden egészséges falat egy kis szívesség magadnak.','A lassú haladás is haladás. Sőt, az marad meg igazán.','Ma is jól választhatsz. És ha nem sikerül, holnap újra.','Egy rossz étkezés nem rontja el a hetet, ahogy egy jó sem teszi tökéletessé. A sok kicsi számít.','Büszke lehetsz rá, Rita, hogy nem adtad fel.','A tested a társad, nem az ellenfeled.','Igyál egy pohár vizet, és mosolyogj egyet. Ez is számít.','Nem a mérleg mondja meg, mennyit érsz.','Apró lépések, minden nap. Így megy ez.','Ma valami finomat és jót eszel. Megérdemled.','Ha nehéz, az azt jelenti, hogy dolgozol rajta.','Kedvesen magaddal. Ma is.','Rita, te ezt meg tudod csinálni. Már el is kezdted.'];
+const TREAT_MSG=[['Jó étvágyat, {n}!','Élvezd ki minden falatját. Egy kis öröm belefér, és semmit nem ront el. Holnap ugyanígy folytatjuk.'],['Semmi baj, {n}, tényleg!','Aki sosem eszik csokit, az nem fogyókúrázik, hanem szenved. Te élsz. Ez rendben van.'],['Felírtuk, és ennyi.','Nem hibáztál. Az, hogy őszintén feljegyezted, pont a legerősebb dolog, amit ma tehettél.'],['Ez is a te napod, {n}.','Ízlelgesd lassan, figyelj rá, hogy jólessen. A cél nem a tökéletesség, hanem a jókedvű kitartás.']];
 const MILES=[1,3,7,14,21,30,60,100];
 
 const K='napiTanyer.v1';
-let S={name:'',goal:1500,days:{},swaps:{},seen:false};
+let S={name:'Rita',goal:1500,days:{},swaps:{},seen:false};
 try{const x=JSON.parse(localStorage.getItem(K));if(x&&typeof x==='object')S=Object.assign(S,x)}catch(e){}
+if(!S.name)S.name='Rita';
+const N=()=>S.name||'Rita';
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -279,8 +281,8 @@ function add(name,k,m,treat){
   S.uses=S.uses||{};S.uses[name]=(S.uses[name]||0)+1;
   const t=today(),first=!hasLog(t),d=day(t);const it={id:Date.now()+Math.random(),n:name,k:+k,m,tr:!!treat};
   d.items.push(it);save();render();
-  if(treat){const x=TREAT_MSG[Math.floor(Math.random()*TREAT_MSG.length)];modal(x[0],x[1]);return}
-  if(first){const s=streak();toast(s>1?`Szép! Már ${s}. napja egymás után velem vagy.`:'Szép! Elindult a mai nap.',()=>rm(it.id));return}
+  if(treat){const x=TREAT_MSG[Math.floor(Math.random()*TREAT_MSG.length)];modal(x[0].replace('{n}',N()),x[1]);return}
+  if(first){const s=streak();toast(s>1?`Szép, ${N()}! Már ${s}. napja egymás után velem vagy.`:`Szép, ${N()}! Elindult a mai nap.`,()=>rm(it.id));return}
   toast(`Felírtam: ${name}`,()=>rm(it.id));
 }
 function rm(id){const d=day(today()),i=d.items.findIndex(x=>x.id===id);if(i<0)return;const [x]=d.items.splice(i,1);save();render();toast('Töröltem.',()=>{d.items.splice(i,0,x);save();render()})}
@@ -307,7 +309,7 @@ function renderToday(){
   $('ringLbl').textContent=left>=0?'még belefér':'ma ennyivel több';
   $('eaten').textContent=eaten+' kcal';$('goalTxt').textContent=g+' kcal';
   const s=streak();$('stNum').textContent=s+' nap';
-  $('stTxt').textContent=s===0?'Jegyezd fel az első falatot, és indul a sorozatod.':hasLog(t)?'Ma is itt vagy. Ez a lényeg.':'Ma még nem jegyeztél fel semmit: egy falat, és megy tovább.';
+  $('stTxt').textContent=s===0?'Jegyezd fel az első falatot, és indul a sorozatod.':hasLog(t)?`Ma is itt vagy, ${N()}. Ez a lényeg.`:'Ma még nem jegyeztél fel semmit: egy falat, és megy tovább.';
   $('mealSeg').innerHTML=MEALS.map(m=>`<button type="button" aria-pressed="${m===meal}" data-m="${m}">${m}</button>`).join('');
   renderQuick();
   $('treats').innerHTML=TREATS.map((q,i)=>`<button class="chip treat" data-t="${i}">${esc(q[0])}<small>${q[1]} kcal</small></button>`).join('');
@@ -324,7 +326,7 @@ function renderRec(){
 }
 function renderStreak(){
   const s=streak();$('sBig').textContent=s+' nap';
-  const b=best();$('sBest').textContent=b>s?`Eddigi leghosszabb: ${b} nap. Ezt is meg fogod dönteni.`:s>0?'Ez az eddigi legjobb sorozatod!':'Az első feljegyzéssel indul.';
+  const b=best();$('sBest').textContent=b>s?`Eddigi leghosszabb: ${b} nap. Ezt is meg fogod dönteni, ${N()}.`:s>0?`Ez az eddigi legjobb sorozatod, ${N()}!`:'Az első feljegyzéssel indul.';
   const ks=Object.keys(S.days).filter(hasLog);
   $('sAll').textContent=ks.length;$('sOk').textContent=ks.filter(k=>sum(k)<=S.goal).length;
   let h='';const start=new Date();start.setDate(start.getDate()-27);
@@ -337,7 +339,7 @@ function renderHead(){
   $('date').textContent=d.toLocaleDateString('hu-HU',{weekday:'long',month:'long',day:'numeric'});
   const g=h<10?'Jó reggelt':h<18?'Szia':'Jó estét';
   $('hello').textContent=S.name?`${g}, ${S.name}!`:`${g}!`;
-  $('motto').textContent=MOTTO[seed(today())%MOTTO.length];
+  $('motto').textContent=MOTTO[seed(today())%MOTTO.length].replace('Rita',N());
 }
 function render(){renderHead();renderToday();renderRec();renderStreak();$('sName').value=S.name;$('sGoal').value=S.goal;
   $('goalPre').innerHTML=[1300,1400,1500,1600,1800].map(g=>`<button class="chip" data-g="${g}">${g}</button>`).join('')}
@@ -366,14 +368,14 @@ $('sGoal').onchange=e=>{const g=parseInt(e.target.value,10);if(g>=800&&g<=4000){
 $('closeDay').onclick=()=>{
   const t=today(),e=sum(t),s=streak(),m=MILES.includes(s)?` <b>${s} napos mérföldkő!</b>`:'';
   if(!hasLog(t))return modal('Még üres a mai nap','Jegyezz fel legalább egy dolgot, amit ettél – így él tovább a sorozatod.');
-  if(e<=S.goal)modal('Kibírtad! Gratulálok!',`Ma ${e} kcal, a célodon belül. Ez nem kis dolog: egy újabb tégla abban, amit építesz.`,`<p style="margin-top:-8px">${s}. nap egymás után.${m}</p>`);
-  else modal('Lezártuk, és ez így rendben van.',`Ma ${e-S.goal} kcal-val több lett a tervezettnél. Ez nem kudarc, csak egy nap. Az számít, hogy itt vagy, és holnap folytatod.`,`<p style="margin-top:-8px">A sorozatod ép: ${s}. nap.${m}</p>`);
+  if(e<=S.goal)modal(`Kibírtad, ${N()}! Gratulálok!`,`Ma ${e} kcal, a célodon belül. Ez nem kis dolog: egy újabb tégla abban, amit építesz.`,`<p style="margin-top:-8px">${s}. nap egymás után.${m}</p>`);
+  else modal(`Lezártuk, ${N()}, és ez így rendben van.`,`Ma ${e-S.goal} kcal-val több lett a tervezettnél. Ez nem kudarc, csak egy nap. Az számít, hogy itt vagy, és holnap folytatod.`,`<p style="margin-top:-8px">A sorozatod ép: ${s}. nap.${m}</p>`);
 };
 $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Kimásoltam. Illeszd be egy üzenetbe vagy jegyzetbe.')}catch(err){$('bIn').value=JSON.stringify(S);$('bIn').select();toast('Kijelöltem a szöveget lent, másold ki onnan.')}};
 $('bLoad').onclick=()=>{try{const x=JSON.parse($('bIn').value);if(!x||typeof x.days!=='object')throw 0;S=Object.assign({name:'',goal:1500,days:{},swaps:{}},x);save();render();toast('Visszaállítottam az adataidat.')}catch(err){toast('Ez nem tűnik érvényes mentésnek.')}};
 
 show();render();
-if(!S.seen){S.seen=true;save();modal('Szia, örülök, hogy itt vagy!','Ez a te kis segítőd: felírod, mit ettél, kapsz napi recepteket, és minden nap, amikor itt vagy, nő a sorozatod. Ha csúszik egy csoki, az sem baj. A Beállításoknál add meg a neved és a napi célodat.')}
+if(!S.seen){S.seen=true;save();modal(`Szia ${N()}, örülök, hogy itt vagy!`,'Ez a kis segítő csak neked készült. Felírod, mit ettél, kapsz minden nap gyors, egészséges recepteket, és minden nappal, amikor itt vagy, nő a sorozatod. Ha becsúszik egy csoki, az sem baj, tényleg. A napi célodat a Beállításoknál tudod megadni.')}
 setInterval(()=>{if($('date').dataset.k!==today()){$('date').dataset.k=today();render()}},60000);$('date').dataset.k=today();
 }
 </script>
