@@ -49,6 +49,10 @@ label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
 .stat b{display:block;font-size:22px;white-space:nowrap}
 .streak{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 14px}
 .streak svg{flex:none;width:36px;height:36px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.cats button{flex:none;font-size:14px;min-height:38px;padding:4px 12px;border-radius:999px}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:15px;padding:6px 12px}
 .chip small{color:var(--mute);font-weight:600;margin-left:4px;white-space:nowrap}
@@ -128,6 +132,9 @@ textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;border-
       <div class="card">
         <h2>Mit ettél?</h2>
         <div class="seg" id="mealSeg"></div>
+        <label for="qS" class="vh">Keresés az ételek között</label>
+        <input id="qS" type="search" placeholder="Keresés: pl. pörkölt, főzelék, kifli" autocomplete="off" style="margin-bottom:10px">
+        <div class="cats" id="cats"></div>
         <div class="chips" id="quick"></div>
         <form class="row" id="custom" style="margin-top:14px">
           <div><label for="cName">Saját étel</label><input id="cName" placeholder="pl. lecsó" autocomplete="off"></div>
@@ -212,7 +219,16 @@ textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;border-
 {
 const MEALS=['Reggeli','Ebéd','Vacsora','Nasi'];
 const QUICK=[['Alma',80],['Banán',105],['Teljes kiőrlésű kenyér, 1 szelet',80],['Tojás, 1 db',75],['Sovány túró, 100 g',90],['Görög joghurt, 150 g',110],['Csirkemell, 100 g',165],['Sajt, 1 szelet',70],['Kávé tejjel',40],['Zöldség, egy tál',40],['Dió, 1 marék',190],['Leves, 1 tányér',150]];
-const TREATS=[['Csoki, 2–3 kocka',90],['Csoki, fél tábla',270],['Sütemény, 1 szelet',300],['Pogácsa',200],['Fagyi, 1 gombóc',120],['Chips, kis zacskó',220],['Pohár bor',120],['Pizza, 2 szelet',550]];
+const CATS={
+'Levesek':[['Húsleves tészta nélkül',150],['Húsleves cérnametélttel',250],['Gulyásleves',350],['Bableves',450],['Paradicsomleves',200],['Krumplileves',250],['Gombaleves',180],['Zöldségkrémleves',180],['Halászlé',300],['Tárkonyos raguleves',300],['Hideg gyümölcsleves',200]],
+'Főzelékek':[['Tökfőzelék',220],['Spenótfőzelék',200],['Borsófőzelék',250],['Zöldbabfőzelék',200],['Krumplifőzelék',280],['Lencsefőzelék',330],['Kelkáposzta-főzelék',230],['Sóskafőzelék',180],['Lecsó',200],['Lecsó kolbásszal',400],['Fasírt, 1 db',200],['Főtt tojás feltétnek, 1 db',75]],
+'Főételek':[['Csirkepaprikás, hús + szaft',350],['Csirkepaprikás galuskával',650],['Marhapörkölt, köret nélkül',400],['Sertéspörkölt nokedlivel',750],['Rántott hús, 1 szelet',400],['Rántott csirkemell, 1 szelet',350],['Rántott sajt, 1 szelet',450],['Töltött káposzta',550],['Töltött paprika',450],['Rakott krumpli',600],['Székelykáposzta',500],['Paprikás krumpli',400],['Túrós csusza',600],['Mákos tészta',550],['Hortobágyi palacsinta, 1 db',300],['Stefánia vagdalt, 1 szelet',300],['Grillcsirke comb',300],['Sült hal, 1 szelet',250],['Lángos, sima',400],['Lángos tejfölös-sajtos',600],['Virsli, 1 pár',250]],
+'Köretek':[['Főtt krumpli, 200 g',160],['Petrezselymes krumpli',220],['Krumplipüré',200],['Hasábburgonya',400],['Rizs, 1 adag',200],['Nokedli, 1 adag',300],['Főtt tészta, 1 adag',300],['Párolt zöldség',80],['Uborkasaláta',60],['Paradicsomsaláta',50],['Savanyúság',30],['Tejföl, 1 evőkanál',30]],
+'Reggeli':[['Kifli',150],['Zsemle',150],['Fehér kenyér, 1 szelet',100],['Vaj, 1 kiskanál',35],['Sonka, 2 szelet',60],['Szalámi, 3 szelet',120],['Körözött, 2 evőkanál',120],['Rántotta 2 tojásból',220],['Lekváros palacsinta, 1 db',150],['Túrós palacsinta, 1 db',180],['Zabkása tejjel',250],['Müzli tejjel',300]],
+'Gyümölcs, zöldség':[['Narancs',70],['Mandarin, 2 db',70],['Körte',100],['Szőlő, 1 fürt',100],['Szilva, 5 db',100],['Őszibarack',60],['Görögdinnye, 1 szelet',90],['Paprika, 1 db',30],['Paradicsom, 1 db',20],['Uborka, 1 db',30],['Sárgarépa, 1 db',30],['Savanyú káposzta, 1 tál',30]],
+'Tejtermék, ital':[['Tej, 2 dl',125],['Kefir, 1 pohár',90],['Natúr joghurt, 1 doboz',90],['Trappista sajt, 1 szelet',70],['Cappuccino',100],['Narancslé, 2 dl',90],['Kóla, 3 dl',130],['Kisfröccs',70],['Sör, 0,5 l',210],['Tea, kávé cukor nélkül',5]]};
+const ALL=[...QUICK.map(q=>[...q,0]),...Object.values(CATS).flat().map(q=>[...q,0])];
+const TREATS=[['Szaloncukor, 1 db',50],['Bejgli, 1 szelet',250],['Rétes, 1 szelet',250],['Túró Rudi',130],['Kakaós csiga',330],['Krémes, 1 szelet',350],['Somlói galuska',400],['Csoki, 2–3 kocka',90],['Csoki, fél tábla',270],['Sütemény, 1 szelet',300],['Pogácsa',200],['Fagyi, 1 gombóc',120],['Chips, kis zacskó',220],['Pohár bor',120],['Pizza, 2 szelet',550]];
 const R=[
 {n:'Túrókrém ropogós zöldséggel',m:'Reggeli',t:5,k:250,p:35,c:12,f:6,i:['200 g sovány túró','1 kaliforniai paprika','4–5 retek, 1 újhagyma','1 teáskanál olívaolaj','só, bors, pirospaprika'],s:['A túrót villával keverd krémesre az olajjal és a fűszerekkel.','A zöldséget vágd csíkokra, és mártogasd a krémbe.']},
 {n:'Zöldséges tojásrántotta',m:'Reggeli',t:10,k:200,p:18,c:6,f:10,i:['1 egész tojás + 3 tojásfehérje','1 marék bébispenót','1 paradicsom','1 teáskanál olívaolaj'],s:['Az olajon fonnyaszd meg a spenótot.','Öntsd rá a felvert tojásokat, keverd lassan, amíg megköt.','Kockázott paradicsommal tálald.']},
@@ -260,6 +276,7 @@ function toast(msg,fn){$('tTxt').textContent=msg;undo=fn;$('tUndo').hidden=!fn;$
 $('tUndo').onclick=()=>{if(undo)undo();undo=null;$('toast').classList.remove('on')};
 
 function add(name,k,m,treat){
+  S.uses=S.uses||{};S.uses[name]=(S.uses[name]||0)+1;
   const t=today(),first=!hasLog(t),d=day(t);const it={id:Date.now()+Math.random(),n:name,k:+k,m,tr:!!treat};
   d.items.push(it);save();render();
   if(treat){const x=TREAT_MSG[Math.floor(Math.random()*TREAT_MSG.length)];modal(x[0],x[1]);return}
@@ -268,6 +285,20 @@ function add(name,k,m,treat){
 }
 function rm(id){const d=day(today()),i=d.items.findIndex(x=>x.id===id);if(i<0)return;const [x]=d.items.splice(i,1);save();render();toast('Töröltem.',()=>{d.items.splice(i,0,x);save();render()})}
 
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let cat='Gyakori';
+function favs(){const u=S.uses||{};const top=Object.keys(u).sort((a,b)=>u[b]-u[a]).filter(n=>ALL.some(q=>q[0]===n)).slice(0,6);return [...top,...QUICK.map(q=>q[0]).filter(n=>!top.includes(n))].slice(0,14)}
+function renderQuick(){
+  const q=norm($('qS').value.trim());
+  $('cats').hidden=!!q;
+  $('cats').innerHTML=['Gyakori',...Object.keys(CATS)].map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join('');
+  const chip=(n,k,tr)=>tr?`<button class="chip treat" data-t="${TREATS.findIndex(t=>t[0]===n)}">${esc(n)}<small>${k} kcal</small></button>`:`<button class="chip" data-q="${ALL.findIndex(a=>a[0]===n)}">${esc(n)}<small>${k} kcal</small></button>`;
+  let h;
+  if(q){const a=ALL.filter(x=>norm(x[0]).includes(q)).map(x=>chip(x[0],x[1],false)),t=TREATS.filter(x=>norm(x[0]).includes(q)).map(x=>chip(x[0],x[1],true));h=[...a,...t].join('')||'<p class="mute">Nincs ilyen a listában. Írd be lent saját ételként.</p>'}
+  else if(cat==='Gyakori')h=favs().map(n=>{const x=ALL.find(a=>a[0]===n);return chip(x[0],x[1],false)}).join('');
+  else h=CATS[cat].map(x=>chip(x[0],x[1],false)).join('');
+  $('quick').innerHTML=h;
+}
 function renderToday(){
   const t=today(),eaten=sum(t),g=S.goal,left=g-eaten,pct=Math.min(eaten/g,1);
   $('arc').style.strokeDashoffset=326.7*(1-pct);
@@ -278,7 +309,7 @@ function renderToday(){
   const s=streak();$('stNum').textContent=s+' nap';
   $('stTxt').textContent=s===0?'Jegyezd fel az első falatot, és indul a sorozatod.':hasLog(t)?'Ma is itt vagy. Ez a lényeg.':'Ma még nem jegyeztél fel semmit: egy falat, és megy tovább.';
   $('mealSeg').innerHTML=MEALS.map(m=>`<button type="button" aria-pressed="${m===meal}" data-m="${m}">${m}</button>`).join('');
-  $('quick').innerHTML=QUICK.map((q,i)=>`<button class="chip" data-q="${i}">${esc(q[0])}<small>${q[1]} kcal</small></button>`).join('');
+  renderQuick();
   $('treats').innerHTML=TREATS.map((q,i)=>`<button class="chip treat" data-t="${i}">${esc(q[0])}<small>${q[1]} kcal</small></button>`).join('');
   const its=day(t).items;
   $('log').innerHTML=its.map(x=>`<li><span><i class="dot${x.tr?' t':''}"></i>${esc(x.n)} <span class="mute">· ${esc(x.m)}</span></span><span class="k">${x.k} kcal</span><button class="x" data-rm="${x.id}" aria-label="Törlés">✕</button></li>`).join('');
@@ -319,7 +350,8 @@ addEventListener('hashchange',show);
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.m){meal=D.m;renderToday()}
-  else if(D.q){const q=QUICK[+D.q];add(q[0],q[1],meal,false)}
+  else if(D.c){cat=D.c;renderQuick()}
+  else if(D.q){const q=ALL[+D.q];add(q[0],q[1],meal,false)}
   else if(D.t){const q=TREATS[+D.t];add(q[0],q[1],meal,true)}
   else if(D.rm){rm(+D.rm)}
   else if(D.ate){const r=R[+D.ate];add(r.n,r.k,r.m==='Nasi'?'Nasi':r.m,false)}
@@ -327,6 +359,7 @@ document.addEventListener('click',e=>{
   else if(D.f){recF=D.f;renderRec()}
   else if(D.g){S.goal=+D.g;save();render()}
 });
+$('qS').oninput=renderQuick;
 $('custom').onsubmit=e=>{e.preventDefault();const n=$('cName').value.trim(),k=parseInt($('cKcal').value,10);if(!n||!(k>0)){$(n?'cKcal':'cName').focus();return}add(n,k,meal,false);$('cName').value='';$('cKcal').value=''};
 $('sName').oninput=e=>{S.name=e.target.value.trim().slice(0,30);save();renderHead()};
 $('sGoal').onchange=e=>{const g=parseInt(e.target.value,10);if(g>=800&&g<=4000){S.goal=g;save();render()}else e.target.value=S.goal};
