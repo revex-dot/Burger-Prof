@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Napi tányér</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* VOICE: meleg, türelmes, biztató – mint egy jó barátnő a konyhában, soha nem szigorú.
+   IDEA: a hűtőajtóra tűzött napi tányér-kártya: egy kör, ami megtelik, és mellette a sorozat.
+   PICTURE: nagy kalória-gyűrű (tányér) az első képernyőn, közepén a még elfogyasztható kalória.
+   COLOUR and TYPE: zöldfűszer-zöld mező, fehér tányér, paradicsompiros kiemelés, tojássárga a kis örömöknek; Nunito.
+   LAYOUT: zöld fejléc-sáv teljes szélességben, alatta lapfülek, egy oszlop telefonon, kettő széles képernyőn. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1510);--ink:light-dark(#1b261d,#eef3ea);--mute:light-dark(#5b6a5e,#a7b6a9);
+--band:light-dark(#2e6b45,#1c3a26);--bandink:#ffffff;--card:light-dark(#f3f7f2,#18211a);--line:light-dark(#dfe8de,#2a372c);
+--tom:light-dark(#d9482a,#ff7a5c);--yolk:light-dark(#e9a81f,#f5c04e);--leaf:light-dark(#2e6b45,#7fd39a);--track:light-dark(#e4ece3,#263227)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,6vw,44px);font-weight:800}
+h2{font-size:24px;font-weight:800;margin-bottom:12px}
+h3{font-size:19px;font-weight:800}
+.top{background:var(--band);color:var(--bandink);padding:24px max(5vw,16px) 20px}
+.top p{margin:6px 0 0;max-width:62ch;opacity:.95}
+.date{font-size:15px;opacity:.85;margin-bottom:6px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.tabs button{flex:1 0 auto;padding:8px 10px;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px max(5vw,16px) 60px}
+button,.chip{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.tabs button[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.main{background:var(--tom);color:#fff;border-color:var(--tom)}
+.soft{background:transparent}
+input,select{font:inherit;font-size:17px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:20px}
+.ring{position:relative;aspect-ratio:1;max-width:300px;width:100%}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.big{font-size:clamp(40px,9vw,56px);font-weight:800;line-height:1}
+.mute{color:var(--mute);font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stat{background:var(--card);border-radius:14px;padding:10px 14px;flex:1 1 120px}
+.stat b{display:block;font-size:22px;white-space:nowrap}
+.streak{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 14px}
+.streak svg{flex:none;width:36px;height:36px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:15px;padding:6px 12px}
+.chip small{color:var(--mute);font-weight:600;margin-left:4px;white-space:nowrap}
+.treat{border-color:var(--yolk)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 140px}
+.row>button{flex:0 0 auto}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.seg button{font-size:15px;min-height:40px;padding:6px 12px}
+.seg button[aria-pressed=true]{background:var(--leaf);color:var(--bg);border-color:var(--leaf)}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.log li span:first-child{flex:1}
+.log .k{white-space:nowrap;font-weight:800}
+.log .x{min-height:40px;min-width:44px;padding:0;background:transparent}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--leaf);margin-right:6px}
+.dot.t{background:var(--yolk)}
+.rec .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;color:var(--mute);margin:6px 0 10px}
+.rec .meta b{color:var(--ink);white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:800;color:var(--leaf);margin-bottom:4px}
+details summary{cursor:pointer;font-weight:700;min-height:36px;padding:6px 0}
+details ul,details ol{margin:6px 0 10px;padding-left:22px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;max-width:420px}
+.day{aspect-ratio:1;border-radius:50%;background:var(--track);display:grid;place-content:center;font-size:13px;font-weight:700;color:var(--mute)}
+.day.ok{background:var(--leaf);color:var(--bg)}.day.over{background:var(--yolk);color:#3a2a00}.day.today{outline:2px solid var(--tom);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:12px}
+.miles{display:flex;flex-wrap:wrap;gap:8px}
+.mile{border-radius:999px;padding:8px 14px;background:var(--track);color:var(--mute);font-weight:800;font-size:15px}
+.mile.got{background:var(--tom);color:#fff}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px;z-index:20}
+.modal.on{display:grid}
+.box{background:var(--bg);border-radius:22px;padding:26px;max-width:440px;width:100%;text-align:center}
+.box h2{font-size:28px}
+.box p{margin:10px 0 18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:12px;z-index:15;width:min(440px,calc(100% - 32px))}
+.toast.on{display:flex}
+.toast span{flex:1}.toast button{flex:none;min-height:38px;background:transparent;color:var(--bg);border-color:var(--bg)}
+textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.ring circle.v{transition:stroke-dashoffset .6s ease,stroke .3s}}
+@media(max-width:600px){.hero{grid-template-columns:1fr;justify-items:center}.hero>div:last-child{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="date" id="date"></div>
+  <h1 id="hello">Szia!</h1>
+  <p id="motto"></p>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-v="ma">Ma</button>
+  <button role="tab" data-v="receptek">Receptek</button>
+  <button role="tab" data-v="sorozat">Sorozatom</button>
+  <button role="tab" data-v="beallitas">Beállítás</button>
+</nav>
+<main class="wrap">
+
+<section id="v-ma">
+  <div class="hero">
+    <div class="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--track)" stroke-width="12"/><circle class="v" id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--leaf)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+      <div class="mid"><div class="mute" id="ringLbl">még belefér</div><div class="big" id="left">0</div><div class="mute">kcal</div></div>
+    </div>
+    <div>
+      <div class="streak"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z" fill="var(--tom)"/></svg><div><b id="stNum" style="font-size:22px">0 nap</b><div class="mute" id="stTxt">Jegyezd fel az első falatot, és indul a sorozatod.</div></div></div>
+      <div class="stats">
+        <div class="stat"><span class="mute">Megettél</span><b id="eaten">0 kcal</b></div>
+        <div class="stat"><span class="mute">Napi cél</span><b id="goalTxt">1500 kcal</b></div>
+      </div>
+      <button class="main" id="closeDay" style="width:100%">Lezárom a mai napot</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Mit ettél?</h2>
+        <div class="seg" id="mealSeg"></div>
+        <div class="chips" id="quick"></div>
+        <form class="row" id="custom" style="margin-top:14px">
+          <div><label for="cName">Saját étel</label><input id="cName" placeholder="pl. lecsó" autocomplete="off"></div>
+          <div style="flex:0 1 110px"><label for="cKcal">kcal</label><input id="cKcal" type="number" inputmode="numeric" min="1" max="3000"></div>
+          <button class="main" type="submit">Hozzáadom</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Kis örömök</h2>
+        <p class="mute" style="margin-top:-6px">Ha becsúszott valami finomság, nyugodtan írd fel. Nem bűn, csak élet.</p>
+        <div class="chips" id="treats"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Mai napló</h2>
+      <ul class="log" id="log"></ul>
+      <p class="mute" id="logEmpty">Még üres. Koppints egy ételre balra, vagy válassz a Receptek közül.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-receptek" hidden>
+  <h2>A mai ajánlatom neked</h2>
+  <p class="mute" style="margin-top:-6px">Minden recept legfeljebb 20 perc, bármelyik nagyobb boltban beszerezhető alapanyagokból. Az értékek becslések, 1 adagra.</p>
+  <div class="grid" id="today"></div>
+  <h2 style="margin-top:24px">Összes recept</h2>
+  <div class="seg" id="recSeg"></div>
+  <div class="grid" id="allRec"></div>
+</section>
+
+<section id="v-sorozat" hidden>
+  <div class="grid">
+    <div class="card">
+      <div class="mute">Egymást követő napok, amikor velem voltál</div>
+      <div class="big" id="sBig" style="margin:6px 0">0</div>
+      <div class="mute" id="sBest"></div>
+      <div class="stats">
+        <div class="stat"><span class="mute">Célon belüli napok</span><b id="sOk">0</b></div>
+        <div class="stat"><span class="mute">Feljegyzett napok</span><b id="sAll">0</b></div>
+      </div>
+      <p class="note">A sorozat attól él, hogy minden nap feljegyzel valamit. Egy csokis nap nem töri meg, és egy kihagyott nap sem tünteti el azt, amit eddig elértél.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px">Az elmúlt 4 hét</h3>
+      <div class="days" id="days"></div>
+      <div class="legend"><span><i class="dot"></i>célon belül</span><span><i class="dot t"></i>kicsit több lett – az is rendben</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:12px">Mérföldkövek</h3>
+    <div class="miles" id="miles"></div>
+  </div>
+</section>
+
+<section id="v-beallitas" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Rólad</h2>
+      <label for="sName">Hogy szólítsalak?</label>
+      <input id="sName" placeholder="pl. Anya" autocomplete="off">
+      <label for="sGoal" style="margin-top:14px">Napi kalóriacél</label>
+      <input id="sGoal" type="number" inputmode="numeric" min="800" max="4000" step="50">
+      <div class="chips" style="margin-top:10px" id="goalPre"></div>
+      <p class="note">Ha bizonytalan vagy, 1400–1600 kcal sok felnőtt nőnek jó kiindulópont fogyáshoz. A pontos célt érdemes háziorvossal vagy dietetikussal megbeszélni.</p>
+    </div>
+    <div class="card">
+      <h2>Mentés</h2>
+      <p class="mute" style="margin-top:-6px">Minden adat ezen a telefonon, ebben a böngészőben van. Ha telefont cserélsz, másold ki és illeszd be az új helyen.</p>
+      <button id="bCopy">Adataim másolása</button>
+      <label for="bIn" style="margin-top:14px">Visszaállítás (illeszd be ide)</label>
+      <textarea id="bIn"></textarea>
+      <button id="bLoad" style="margin-top:8px">Visszaállítom</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="box"><h2 id="mT"></h2><p id="mP"></p><div id="mX"></div><button class="main" id="mOk">Köszönöm</button></div></div>
+<div class="toast" id="toast" role="status"><span id="tTxt"></span><button id="tUndo">Visszavon</button></div>
+
+<script>
+{
+const MEALS=['Reggeli','Ebéd','Vacsora','Nasi'];
+const QUICK=[['Alma',80],['Banán',105],['Teljes kiőrlésű kenyér, 1 szelet',80],['Tojás, 1 db',75],['Sovány túró, 100 g',90],['Görög joghurt, 150 g',110],['Csirkemell, 100 g',165],['Sajt, 1 szelet',70],['Kávé tejjel',40],['Zöldség, egy tál',40],['Dió, 1 marék',190],['Leves, 1 tányér',150]];
+const TREATS=[['Csoki, 2–3 kocka',90],['Csoki, fél tábla',270],['Sütemény, 1 szelet',300],['Pogácsa',200],['Fagyi, 1 gombóc',120],['Chips, kis zacskó',220],['Pohár bor',120],['Pizza, 2 szelet',550]];
+const R=[
+{n:'Túrókrém ropogós zöldséggel',m:'Reggeli',t:5,k:250,p:35,c:12,f:6,i:['200 g sovány túró','1 kaliforniai paprika','4–5 retek, 1 újhagyma','1 teáskanál olívaolaj','só, bors, pirospaprika'],s:['A túrót villával keverd krémesre az olajjal és a fűszerekkel.','A zöldséget vágd csíkokra, és mártogasd a krémbe.']},
+{n:'Zöldséges tojásrántotta',m:'Reggeli',t:10,k:200,p:18,c:6,f:10,i:['1 egész tojás + 3 tojásfehérje','1 marék bébispenót','1 paradicsom','1 teáskanál olívaolaj'],s:['Az olajon fonnyaszd meg a spenótot.','Öntsd rá a felvert tojásokat, keverd lassan, amíg megköt.','Kockázott paradicsommal tálald.']},
+{n:'Joghurtos zabtál bogyókkal',m:'Reggeli',t:5,k:310,p:21,c:30,f:12,i:['30 g zabpehely','150 g natúr görög joghurt','50 g fagyasztott bogyós gyümölcs','3–4 szem dió','fahéj'],s:['A zabot keverd a joghurtba (este is előkészítheted).','Szórd meg gyümölccsel, dióval, fahéjjal.']},
+{n:'Gombás omlett',m:'Reggeli',t:10,k:200,p:18,c:5,f:11,i:['2 tojás','150 g gomba','1 marék spenót','pár csepp olaj'],s:['A gombát pirítsd meg kevés olajon.','Öntsd rá a felvert tojást, fedő alatt süsd készre.']},
+{n:'Csirkemell-saláta citromos öntettel',m:'Ebéd',t:15,k:285,p:36,c:8,f:11,i:['150 g csirkemell','nagy tál saláta, uborka, paradicsom','2 teáskanál olívaolaj','fél citrom leve','só, bors, oregánó'],s:['A csirkét vágd csíkokra, fűszerezd, és száraz serpenyőben süsd 6–8 percig.','A zöldséget öntsd le olaj és citromlé keverékével, tedd rá a húst.']},
+{n:'Tonhalas csicseriborsó-saláta',m:'Ebéd',t:10,k:310,p:36,c:22,f:7,i:['1 konzerv tonhal saját lében','80 g főtt csicseriborsó (konzerv, leöblítve)','1 uborka, 1 paradicsom, negyed lilahagyma','1 teáskanál olívaolaj, citrom'],s:['Mindent vágj fel és keverj össze egy tálban.','Citrommal, sóval, borssal ízesítsd.']},
+{n:'Serpenyős pulyka lecsósan',m:'Ebéd',t:20,k:260,p:36,c:11,f:7,i:['150 g pulykamell','2 paprika, 1 paradicsom, fél hagyma','1 teáskanál olaj','pirospaprika, só'],s:['A hagymát és a paprikát párold meg az olajon.','Add hozzá a csíkokra vágott pulykát, 8 perc alatt süsd át.','A végén jöhet a paradicsom, még 3 perc.']},
+{n:'Gyors vöröslencse-leves',m:'Ebéd',t:20,k:285,p:15,c:38,f:6,i:['50 g vöröslencse','1 sárgarépa, fél hagyma','1 kis doboz paradicsompüré','1 teáskanál olaj, kömény','2 evőkanál görög joghurt a tetejére'],s:['A hagymát és a répát pirítsd meg az olajon.','Add hozzá a lencsét, a paradicsomot és 5 dl vizet, főzd 15 percig.','Botmixerrel pépesítsd, joghurttal tálald.']},
+{n:'Hajdinás csirketál',m:'Ebéd',t:20,k:340,p:34,c:34,f:8,i:['40 g hajdina','120 g csirkemell','uborka, paradicsom','1 teáskanál olívaolaj, citrom'],s:['A hajdinát főzd sós vízben 12 percig.','Közben süsd meg a fűszerezett csirkét.','Tálban rendezd el a zöldséggel, csepegtesd meg olajjal.']},
+{n:'Sült lazac brokkolival',m:'Vacsora',t:20,k:335,p:31,c:10,f:17,i:['120 g lazacfilé (fagyasztott is jó)','250 g brokkoli','fél citrom','só, bors, kapor'],s:['A lazacot és a brokkolit tedd egy tepsibe, sózd, borsozd.','200 fokon 15–18 percig süsd. Citrommal tálald.','A lazac zsírja a jó fajta: omega-3.']},
+{n:'Cukkinis-fokhagymás csirke',m:'Vacsora',t:15,k:235,p:33,c:9,f:7,i:['130 g csirkemell','1 közepes cukkini','2 gerezd fokhagyma','1 teáskanál olívaolaj'],s:['A csirkét kockázd fel és süsd meg az olajon.','Add hozzá a félkarikára vágott cukkinit és a fokhagymát, 5 perc.']},
+{n:'Túróval töltött paprika',m:'Vacsora',t:20,k:255,p:32,c:14,f:6,i:['2 kaliforniai paprika','150 g sovány túró','20 g reszelt light sajt','snidling, só, bors'],s:['A paprikát vágd félbe, magozd ki.','Töltsd meg a fűszeres túróval, szórd meg sajttal.','200 fokon 15 perc a sütőben.']},
+{n:'Tojásos uborkasaláta',m:'Vacsora',t:10,k:250,p:22,c:8,f:12,i:['2 főtt tojás','1 nagy uborka','100 g görög joghurt','kapor, fokhagyma, só'],s:['Az uborkát gyalulj, keverd a fokhagymás, kapros joghurttal.','Tedd rá a negyedelt tojást.']},
+{n:'Fahéjas túrókrém',m:'Nasi',t:3,k:160,p:26,c:10,f:1,i:['150 g sovány túró','fahéj, kevés édesítő','50 g bogyós gyümölcs'],s:['Keverd össze, és kész. Édesség-vágyra is jó.']},
+{n:'Zöldségrudak hummusszal',m:'Nasi',t:5,k:110,p:4,c:12,f:5,i:['2 evőkanál hummusz','répa, uborka, paprika csíkokra vágva'],s:['Vágd fel a zöldséget, mártogasd.']}
+];
+const MOTTO=['Nem kell tökéletesnek lenned. Elég, ha ma is itt vagy.','Minden egészséges falat egy kis szívesség magadnak.','A lassú haladás is haladás. Sőt, az marad meg igazán.','Ma is jól választhatsz. És ha nem sikerül, holnap újra.','Egy rossz étkezés nem rontja el a hetet, ahogy egy jó sem teszi tökéletessé. A sok kicsi számít.','Büszke lehetsz rá, hogy nem adtad fel.','A tested a társad, nem az ellenfeled.','Igyál egy pohár vizet, és mosolyogj egyet. Ez is számít.','Nem a mérleg mondja meg, mennyit érsz.','Apró lépések, minden nap. Így megy ez.','Ma valami finomat és jót eszel. Megérdemled.','Ha nehéz, az azt jelenti, hogy dolgozol rajta.','Kedvesen magaddal. Ma is.','Te ezt meg tudod csinálni. Már el is kezdted.'];
+const TREAT_MSG=[['Jó étvágyat!','Élvezd ki minden falatját. Egy kis öröm belefér, és semmit nem ront el. Holnap ugyanígy folytatjuk.'],['Semmi baj, tényleg!','Aki sosem eszik csokit, az nem fogyókúrázik, hanem szenved. Te élsz. Ez rendben van.'],['Felírtuk, és ennyi.','Nem hibáztál. Az, hogy őszintén feljegyezted, pont a legerősebb dolog, amit ma tehettél.'],['Ez is a te napod.','Ízlelgesd lassan, figyelj rá, hogy jólessen. A cél nem a tökéletesség, hanem a jókedvű kitartás.']];
+const MILES=[1,3,7,14,21,30,60,100];
+
+const K='napiTanyer.v1';
+let S={name:'',goal:1500,days:{},swaps:{},seen:false};
+try{const x=JSON.parse(localStorage.getItem(K));if(x&&typeof x==='object')S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>key(new Date());
+const back=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const day=k=>S.days[k]||(S.days[k]={items:[]});
+const sum=k=>(S.days[k]?.items||[]).reduce((a,b)=>a+b.k,0);
+const hasLog=k=>(S.days[k]?.items||[]).length>0;
+const seed=k=>k.split('-').reduce((a,b)=>a*31+ +b,7);
+let meal=(()=>{const h=new Date().getHours();return h<10?'Reggeli':h<15?'Ebéd':h<21?'Vacsora':'Nasi'})();
+let recF='Mind';
+
+function streak(){let n=0,i=hasLog(today())?0:1;while(hasLog(key(back(i)))){n++;i++}return n}
+function best(){const ks=Object.keys(S.days).filter(hasLog).sort();let b=0,c=0,prev=null;for(const k of ks){const d=new Date(k+'T12:00');c=prev&&Math.round((d-prev)/864e5)===1?c+1:1;b=Math.max(b,c);prev=d}return b}
+
+function modal(t,p,extra=''){$('mT').textContent=t;$('mP').textContent=p;$('mX').innerHTML=extra;$('modal').classList.add('on');$('mOk').focus()}
+$('mOk').onclick=()=>$('modal').classList.remove('on');
+let undo=null,tt;
+function toast(msg,fn){$('tTxt').textContent=msg;undo=fn;$('tUndo').hidden=!fn;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),5000)}
+$('tUndo').onclick=()=>{if(undo)undo();undo=null;$('toast').classList.remove('on')};
+
+function add(name,k,m,treat){
+  const t=today(),first=!hasLog(t),d=day(t);const it={id:Date.now()+Math.random(),n:name,k:+k,m,tr:!!treat};
+  d.items.push(it);save();render();
+  if(treat){const x=TREAT_MSG[Math.floor(Math.random()*TREAT_MSG.length)];modal(x[0],x[1]);return}
+  if(first){const s=streak();toast(s>1?`Szép! Már ${s}. napja egymás után velem vagy.`:'Szép! Elindult a mai nap.',()=>rm(it.id));return}
+  toast(`Felírtam: ${name}`,()=>rm(it.id));
+}
+function rm(id){const d=day(today()),i=d.items.findIndex(x=>x.id===id);if(i<0)return;const [x]=d.items.splice(i,1);save();render();toast('Töröltem.',()=>{d.items.splice(i,0,x);save();render()})}
+
+function renderToday(){
+  const t=today(),eaten=sum(t),g=S.goal,left=g-eaten,pct=Math.min(eaten/g,1);
+  $('arc').style.strokeDashoffset=326.7*(1-pct);
+  $('arc').style.stroke=eaten>g?'var(--yolk)':'var(--leaf)';
+  $('left').textContent=Math.abs(left);
+  $('ringLbl').textContent=left>=0?'még belefér':'ma ennyivel több';
+  $('eaten').textContent=eaten+' kcal';$('goalTxt').textContent=g+' kcal';
+  const s=streak();$('stNum').textContent=s+' nap';
+  $('stTxt').textContent=s===0?'Jegyezd fel az első falatot, és indul a sorozatod.':hasLog(t)?'Ma is itt vagy. Ez a lényeg.':'Ma még nem jegyeztél fel semmit: egy falat, és megy tovább.';
+  $('mealSeg').innerHTML=MEALS.map(m=>`<button type="button" aria-pressed="${m===meal}" data-m="${m}">${m}</button>`).join('');
+  $('quick').innerHTML=QUICK.map((q,i)=>`<button class="chip" data-q="${i}">${esc(q[0])}<small>${q[1]} kcal</small></button>`).join('');
+  $('treats').innerHTML=TREATS.map((q,i)=>`<button class="chip treat" data-t="${i}">${esc(q[0])}<small>${q[1]} kcal</small></button>`).join('');
+  const its=day(t).items;
+  $('log').innerHTML=its.map(x=>`<li><span><i class="dot${x.tr?' t':''}"></i>${esc(x.n)} <span class="mute">· ${esc(x.m)}</span></span><span class="k">${x.k} kcal</span><button class="x" data-rm="${x.id}" aria-label="Törlés">✕</button></li>`).join('');
+  $('logEmpty').hidden=its.length>0;
+}
+const recCard=(r,swap)=>`<article class="card rec"><div class="tag">${r.m} · ${r.t} perc</div><h3>${esc(r.n)}</h3><div class="meta"><span><b>${r.k} kcal</b></span><span>fehérje <b>${r.p} g</b></span><span>szénhidrát <b>${r.c} g</b></span><span>zsír <b>${r.f} g</b></span></div><details><summary>Hozzávalók és elkészítés</summary><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details><div class="row" style="margin-top:8px"><button class="main" data-ate="${R.indexOf(r)}">Ezt ettem</button>${swap?`<button class="soft" data-swap="${r.m}">Másikat kérek</button>`:''}</div></article>`;
+function pick(m){const list=R.filter(r=>r.m===m),t=today(),o=(S.swaps[t]||{})[m]||0;return list[(seed(t)+o)%list.length]}
+function renderRec(){
+  $('today').innerHTML=MEALS.map(m=>recCard(pick(m),true)).join('');
+  $('recSeg').innerHTML=['Mind',...MEALS].map(m=>`<button type="button" aria-pressed="${m===recF}" data-f="${m}">${m}</button>`).join('');
+  $('allRec').innerHTML=R.filter(r=>recF==='Mind'||r.m===recF).map(r=>recCard(r,false)).join('');
+}
+function renderStreak(){
+  const s=streak();$('sBig').textContent=s+' nap';
+  const b=best();$('sBest').textContent=b>s?`Eddigi leghosszabb: ${b} nap. Ezt is meg fogod dönteni.`:s>0?'Ez az eddigi legjobb sorozatod!':'Az első feljegyzéssel indul.';
+  const ks=Object.keys(S.days).filter(hasLog);
+  $('sAll').textContent=ks.length;$('sOk').textContent=ks.filter(k=>sum(k)<=S.goal).length;
+  let h='';const start=new Date();start.setDate(start.getDate()-27);
+  for(let i=0;i<28;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d);const c=hasLog(k)?(sum(k)<=S.goal?'ok':'over'):'';h+=`<div class="day ${c}${k===today()?' today':''}" title="${k}">${d.getDate()}</div>`}
+  $('days').innerHTML=h;
+  $('miles').innerHTML=MILES.map(m=>`<span class="mile${b>=m||s>=m?' got':''}">${m} nap</span>`).join('');
+}
+function renderHead(){
+  const d=new Date(),h=d.getHours();
+  $('date').textContent=d.toLocaleDateString('hu-HU',{weekday:'long',month:'long',day:'numeric'});
+  const g=h<10?'Jó reggelt':h<18?'Szia':'Jó estét';
+  $('hello').textContent=S.name?`${g}, ${S.name}!`:`${g}!`;
+  $('motto').textContent=MOTTO[seed(today())%MOTTO.length];
+}
+function render(){renderHead();renderToday();renderRec();renderStreak();$('sName').value=S.name;$('sGoal').value=S.goal;
+  $('goalPre').innerHTML=[1300,1400,1500,1600,1800].map(g=>`<button class="chip" data-g="${g}">${g}</button>`).join('')}
+
+const VIEWS=['ma','receptek','sorozat','beallitas'];
+function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'ma';VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v;show();scrollTo(0,0)}};
+addEventListener('hashchange',show);
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.m){meal=D.m;renderToday()}
+  else if(D.q){const q=QUICK[+D.q];add(q[0],q[1],meal,false)}
+  else if(D.t){const q=TREATS[+D.t];add(q[0],q[1],meal,true)}
+  else if(D.rm){rm(+D.rm)}
+  else if(D.ate){const r=R[+D.ate];add(r.n,r.k,r.m==='Nasi'?'Nasi':r.m,false)}
+  else if(D.swap){const t=today();S.swaps[t]=S.swaps[t]||{};S.swaps[t][D.swap]=((S.swaps[t][D.swap]||0)+1);save();renderRec()}
+  else if(D.f){recF=D.f;renderRec()}
+  else if(D.g){S.goal=+D.g;save();render()}
+});
+$('custom').onsubmit=e=>{e.preventDefault();const n=$('cName').value.trim(),k=parseInt($('cKcal').value,10);if(!n||!(k>0)){$(n?'cKcal':'cName').focus();return}add(n,k,meal,false);$('cName').value='';$('cKcal').value=''};
+$('sName').oninput=e=>{S.name=e.target.value.trim().slice(0,30);save();renderHead()};
+$('sGoal').onchange=e=>{const g=parseInt(e.target.value,10);if(g>=800&&g<=4000){S.goal=g;save();render()}else e.target.value=S.goal};
+$('closeDay').onclick=()=>{
+  const t=today(),e=sum(t),s=streak(),m=MILES.includes(s)?` <b>${s} napos mérföldkő!</b>`:'';
+  if(!hasLog(t))return modal('Még üres a mai nap','Jegyezz fel legalább egy dolgot, amit ettél – így él tovább a sorozatod.');
+  if(e<=S.goal)modal('Kibírtad! Gratulálok!',`Ma ${e} kcal, a célodon belül. Ez nem kis dolog: egy újabb tégla abban, amit építesz.`,`<p style="margin-top:-8px">${s}. nap egymás után.${m}</p>`);
+  else modal('Lezártuk, és ez így rendben van.',`Ma ${e-S.goal} kcal-val több lett a tervezettnél. Ez nem kudarc, csak egy nap. Az számít, hogy itt vagy, és holnap folytatod.`,`<p style="margin-top:-8px">A sorozatod ép: ${s}. nap.${m}</p>`);
+};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Kimásoltam. Illeszd be egy üzenetbe vagy jegyzetbe.')}catch(err){$('bIn').value=JSON.stringify(S);$('bIn').select();toast('Kijelöltem a szöveget lent, másold ki onnan.')}};
+$('bLoad').onclick=()=>{try{const x=JSON.parse($('bIn').value);if(!x||typeof x.days!=='object')throw 0;S=Object.assign({name:'',goal:1500,days:{},swaps:{}},x);save();render();toast('Visszaállítottam az adataidat.')}catch(err){toast('Ez nem tűnik érvényes mentésnek.')}};
+
+show();render();
+if(!S.seen){S.seen=true;save();modal('Szia, örülök, hogy itt vagy!','Ez a te kis segítőd: felírod, mit ettél, kapsz napi recepteket, és minden nap, amikor itt vagy, nő a sorozatod. Ha csúszik egy csoki, az sem baj. A Beállításoknál add meg a neved és a napi célodat.')}
+setInterval(()=>{if($('date').dataset.k!==today()){$('date').dataset.k=today();render()}},60000);$('date').dataset.k=today();
+}
+</script>
+</body>
+</html>
